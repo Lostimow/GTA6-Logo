@@ -1,0 +1,210 @@
+:root {
+	--outline: linear-gradient(#2d004c, #350055 42%, #7e007e);
+	--rim: linear-gradient(#ffc14b 3%, #ef70cb 16%, #e81aa8 34%, #820082);
+	--sunset: linear-gradient(#3b68c7 3%, #8a65cf 24%, #cc59c9 43%, #e77eb3 65%, #f0a082 84%, #f6c77f 98%);
+	--sky: linear-gradient(#7069a3, #ae85a7 35%, #cc88a8 55%, #efa08f 70%, #ffb36f 94%);
+	--shadow: drop-shadow(.6vmin .95vmin .95vmin rgb(28 11 36 / .58));
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	display: grid;
+	min-height: 100dvh;
+	margin: 0;
+	overflow: clip;
+	place-items: center;
+	background:
+		radial-gradient(ellipse 75% 50% at top right, #548bb2, transparent),
+		var(--sky);
+}
+
+/* Fit the logo to the shorter side while the sky fills the whole viewport */
+.scene {
+	position: relative;
+	z-index: 1;
+	width: min(100vw, 100svh);
+	aspect-ratio: 1;
+	overflow: hidden;
+}
+
+/* Paint the cloud bands across the viewport so the sky has no square seams */
+.clouds {
+	position: fixed;
+	inset: 55% -10% 0;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 52% 5% at 15% 18%, #ffb58d80, transparent),
+		radial-gradient(ellipse 70% 4% at 30% 27%, #ffd29c8c, transparent),
+		radial-gradient(ellipse 74% 7% at 70% 42%, #fcb489a6, transparent),
+		radial-gradient(ellipse 68% 6% at 15% 48%, #c56c9a60, transparent),
+		radial-gradient(ellipse 88% 10% at 22% 67%, #ff985b80, transparent),
+		radial-gradient(ellipse 65% 4% at 45% 87%, #ffdf9880, transparent);
+	transform: rotate(-3deg);
+	filter: blur(2px);
+}
+
+.clouds::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(ellipse 58% 3% at 40% 15%, #ffc18e80, transparent),
+		radial-gradient(ellipse 60% 5% at 35% 38%, #ffbfa380, transparent),
+		radial-gradient(ellipse 75% 7% at 80% 60%, #d77b9760, transparent),
+		radial-gradient(ellipse 62% 5% at 15% 80%, #ffcb8580, transparent);
+	transform: rotate(4deg);
+}
+
+/* Position both letters together before building their clipped layers */
+.logo {
+	position: absolute;
+	inset: 22.45% 16% auto 12.55%;
+	aspect-ratio: 590 / 446;
+	container-type: inline-size;
+	filter: var(--shadow);
+}
+
+/* Stack the outline, colored rim and clipped face for each letter */
+.letter,
+.letter::before,
+.letter::after {
+	position: absolute;
+	inset: 0;
+}
+
+.letter {
+	background: var(--outline);
+	clip-path: var(--shape);
+}
+
+.letter::before,
+.letter::after {
+	content: "";
+}
+
+.letter::before {
+	background: var(--rim);
+	clip-path: var(--bevel);
+}
+
+/* Keep the vector palms sharp at every size; their pixels can finally retire */
+.letter::after {
+	background: var(--palm) center / 100% 100% no-repeat, var(--sunset);
+	clip-path: var(--face);
+}
+/* The palm colors now follow the sunset directly inside each clipped letter */
+
+.v {
+	right: 27%;
+	--shape: polygon(0 0, 39% 0, 50% 24%, 61% 0, 100% 0, 50% 100%);
+	--bevel: polygon(3% 2%, 37.5% 2%, 50% 28%, 62.5% 2%, 97% 2%, 50% 96%);
+	--face: polygon(5.5% 3.5%, 36.5% 3.5%, 50% 32%, 63.5% 3.5%, 94.5% 3.5%, 50% 92%);
+	--palm: url('assets/palm-v.svg');
+}
+
+.i {
+	left: 72%;
+	--shape: inset(0);
+	--bevel: inset(2% 5% 1.5%);
+	--face: inset(3.5% 9%);
+	--palm: url('assets/palm-i.svg');
+}
+
+/* Keep the flock proportional to the logo using percentage positions and sizes */
+.birds {
+	position: absolute;
+	inset: 64.5% auto auto 21%;
+	width: 7.5%;
+	aspect-ratio: 3 / 2;
+	color: #8765a3;
+}
+
+.bird {
+	position: absolute;
+	background: currentColor;
+}
+
+/* Raise one wing and fold the other to break the left bird's symmetry */
+.bird-left {
+	inset: 0 auto auto 0;
+	width: 42%;
+	aspect-ratio: 4 / 3;
+	clip-path: polygon(
+		0 70%, 25% 61%, 36% 62%, 50% 81%, 53% 58%, 52% 51%,
+		72% 30%, 100% 0, 89% 25%, 70% 49%, 64% 67%, 63% 82%,
+		73% 88%, 74% 96%, 51% 92%, 34% 75%, 27% 71%, 12% 74%
+	);
+}
+
+/* Send the smaller bird farther away with shallow, bent wings */
+.bird-center {
+	left: 41%;
+	top: 31%;
+	width: 29%;
+	aspect-ratio: 2.4;
+	clip-path: polygon(
+		0 73%, 12% 43%, 22% 35%, 45% 53%, 53% 44%, 70% 8%,
+		80% 0, 100% 24%, 84% 19%, 74% 23%, 58% 61%, 64% 83%,
+		57% 100%, 42% 72%, 22% 56%, 12% 59%
+	);
+}
+
+/* Widen the nearest bird's wings to bring it forward */
+.bird-right {
+	right: 0;
+	bottom: 0;
+	width: 67%;
+	aspect-ratio: 2.6;
+	clip-path: polygon(
+		0 100%, 14% 69%, 29% 26%, 33% 10%, 44% 15%, 51% 12%,
+		61% 0, 69% 5%, 84% 32%, 100% 53%, 86% 44%, 68% 17%,
+		63% 12%, 53% 24%, 55% 35%, 47% 31%, 39% 21%, 35% 22%,
+		20% 65%, 12% 83%
+	);
+}
+
+/* Load the supplied typeface after finishing the numeral artwork */
+@font-face {
+    font-family: 'Pricedown';
+    src: url('assets/Pricedown Bl.otf') format('opentype');
+	font-display: swap;
+}
+
+/* Size the three words against the logo, then add the dark outline and pink rim */
+.wordmark {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	font: 21.5cqw / .8 'Pricedown', sans-serif;
+	color: #fff;
+	-webkit-text-stroke: .08em #160c26;
+	paint-order: stroke fill;
+	filter:
+		drop-shadow(.008em 0 #dc4a9c)
+		drop-shadow(-.008em 0 #e270ad)
+		drop-shadow(0 -.008em #f29c91)
+		drop-shadow(0 .008em #bc3798);
+}
+
+.wordmark span {
+	position: absolute;
+	white-space: nowrap;
+}
+
+.wordmark span:nth-child(1) {
+	left: 25.5%;
+	top: 10%;
+}
+
+.wordmark span:nth-child(2) {
+	left: 36.5%;
+	top: 33%;
+}
+
+.wordmark span:nth-child(3) {
+	left: 34.5%;
+	top: 54%;
+}
